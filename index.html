@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Accent — Meghalaya</title>
+  <link href="https://fonts.cdnfonts.com/css/satoshi" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0b0f19;
+      --secondary: #1a2332;
+      --accent: #6caa23;
+      --accent-light: #8bc34a;
+      --accent-dark: #4a7c1f;
+      --text: #ffffff;
+      --text-light: #e4e4e4;
+      --text-muted: #b0b0b0;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --transition: all 0.3s ease;
+      --border-radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Satoshi", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--primary);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      overflow-x: hidden;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 3rem;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .city-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius);
+      box-shadow: var(--glass-shadow);
+      padding: 25px;
+      text-align: center;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .city-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(108, 170, 35, 0.05), transparent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .city-card:hover {
+      transform: translateY(-10px);
+      border-color: var(--accent);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .city-card:hover::before {
+      opacity: 1;
+    }
+
+    .city-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 1.2rem;
+      transition: var(--transition);
+    }
+
+    .city-card:hover img {
+      transform: scale(1.03);
+    }
+
+    .city-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+
+    .city-card p {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .language-tag {
+      display: inline-block;
+      background: rgba(108, 170, 35, 0.15);
+      color: var(--accent-light);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(108, 170, 35, 0.3);
+    }
+
+    /* Popup */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 15, 26, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .popup-overlay.active {
+      opacity: 1;
+    }
+
+    .popup {
+      position: relative;
+      width: 95%;
+      max-width: 1000px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--border-radius);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      transform: scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .popup-overlay.active .popup {
+      transform: scale(1);
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px;
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .popup-header h2 {
+      color: var(--accent);
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+    }
+
+    .close-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(108, 170, 35, 0.3);
+    }
+
+    .close-btn:hover {
+      background: var(--accent-light);
+      transform: rotate(90deg);
+    }
+
+    .popup-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .popup iframe {
+      width: 100%;
+      height: 450px;
+      border: none;
+    }
+
+    .audio-section {
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 20px 25px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .play-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(108, 170, 35, 0.3);
+    }
+
+    .play-btn:hover {
+      background: var(--accent-light);
+      transform: scale(1.05);
+    }
+
+    .play-btn.playing .fa-play {
+      display: none;
+    }
+
+    .play-btn.playing .fa-pause {
+      display: block;
+    }
+
+    .play-btn:not(.playing) .fa-play {
+      display: block;
+    }
+
+    .play-btn:not(.playing) .fa-pause {
+      display: none;
+    }
+
+    audio {
+      flex: 1;
+      height: 40px;
+      outline: none;
+      border-radius: 20px;
+    }
+
+    .audio-text {
+      text-align: left;
+    }
+
+    .audio-text h4 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 1.1rem;
+    }
+
+    .audio-text p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .loading-indicator {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent);
+      font-size: 1.2rem;
+      display: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .popup {
+        width: 98%;
+        border-radius: 18px;
+      }
+      
+      .popup iframe {
+        height: 350px;
+      }
+      
+      .audio-controls {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      audio {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <p class="subtitle">Explore the unique linguistic landscape of Meghalaya through its cities, voices, and cultural heritage</p>
+
+  <div class="card-grid">
+    <!-- SHILLONG -->
+    <div class="city-card"
+      data-city="Shillong"
+      data-lang="Khasi, English"
+      data-url="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3598.678583311793!2d91.8692855!3d25.5787739!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3750804a33f0b6b1%3A0xf2a7b27ed8e9f9f3!2sShillong%2C%20Meghalaya!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+      data-voice="voices/shillong.mp3">
+      <img src="https://www.easeindiatrip.com/blog/wp-content/uploads/2025/01/Shillong-02-1024x576.jpg" alt="Shillong">
+      <h3>Shillong</h3>
+      <p>The capital city — the heartbeat of Meghalaya, known for its colonial charm, music, and misty hills.</p>
+      <span class="language-tag">Khasi, English</span>
+    </div>
+
+    <!-- TURA -->
+    <div class="city-card"
+      data-city="Tura"
+      data-lang="Garo, English"
+      data-url="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3622.2562711195885!2d90.2039647!3d25.5133956!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x37571a5c02d0b12b%3A0x2b3f4e10a35e3b61!2sTura%2C%20Meghalaya!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+      data-voice="https://www.example.com/audio/tura-narration.mp3">
+      <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0a/56/6e/cf/some-of-the-views-and.jpg?w=1200&h=-1&s=1" alt="Tura">
+      <h3>Tura</h3>
+      <p>Gateway to Garo Hills — lush forests, gentle rivers, and the peaceful hum of tribal life.</p>
+      <span class="language-tag">Garo, English</span>
+    </div>
+
+    <!-- CHERRAPUNJI -->
+    <div class="city-card"
+      data-city="Cherrapunji"
+      data-lang="Khasi, English"
+      data-url="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3583.3859314695625!2d91.5206764!3d25.2628238!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x374e1a5297a2d02b%3A0x9d775631d6b5c9a8!2sCherrapunji%2C%20Meghalaya!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+      data-voice="voices/cherrapunji.mp3">
+      <img src="https://cdn.britannica.com/68/252368-050-C456B7A4/Living-root-bridge-tree-Cherrapunji-Meghalaya-India.jpg" alt="Cherrapunji">
+      <h3>Cherrapunji</h3>
+      <p>The wettest wonder — home to waterfalls, living root bridges, and endless clouds.</p>
+      <span class="language-tag">Khasi, English</span>
+    </div>
+  </div>
+
+  <!-- POPUP -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup">
+      <div class="popup-header">
+        <h2 id="popupTitle">City Details</h2>
+        <button class="close-btn" id="closePopup">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="popup-content">
+        <div class="loading-indicator" id="loadingIndicator">
+          <i class="fas fa-spinner fa-spin"></i> Loading...
+        </div>
+        <iframe id="cityIframe" src="" allowfullscreen></iframe>
+        <div class="audio-section">
+          <div class="audio-controls">
+            <button class="play-btn" id="playBtn">
+              <i class="fas fa-play"></i>
+              <i class="fas fa-pause"></i>
+            </button>
+            <audio id="cityAudio" controls></audio>
+          </div>
+          <div class="audio-text">
+            <h4 id="cityTitle"></h4>
+            <p id="cityLang"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll(".city-card");
+    const popupOverlay = document.getElementById("popupOverlay");
+    const iframe = document.getElementById("cityIframe");
+    const audio = document.getElementById("cityAudio");
+    const closePopup = document.getElementById("closePopup");
+    const cityTitle = document.getElementById("cityTitle");
+    const cityLang = document.getElementById("cityLang");
+    const popupTitle = document.getElementById("popupTitle");
+    const playBtn = document.getElementById("playBtn");
+    const loadingIndicator = document.getElementById("loadingIndicator");
+
+    // Add loading state to iframe
+    iframe.addEventListener('load', () => {
+      loadingIndicator.style.display = 'none';
+    });
+
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        const url = card.dataset.url;
+        const voice = card.dataset.voice;
+        const city = card.dataset.city;
+        const lang = card.dataset.lang;
+
+        // Show loading indicator
+        loadingIndicator.style.display = 'block';
+        
+        // Set content
+        iframe.src = url;
+        audio.src = voice;
+        cityTitle.textContent = city + " — Voice Accent";
+        cityLang.textContent = "Languages Spoken: " + lang;
+        popupTitle.textContent = city;
+
+        // Show popup with animation
+        popupOverlay.style.display = "flex";
+        setTimeout(() => {
+          popupOverlay.classList.add("active");
+        }, 10);
+
+        // Reset audio state
+        playBtn.classList.remove("playing");
+      });
+    });
+
+    // Play/pause button functionality
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+        playBtn.classList.add("playing");
+      } else {
+        audio.pause();
+        playBtn.classList.remove("playing");
+      }
+    });
+
+    // Update play button when audio ends
+    audio.addEventListener("ended", () => {
+      playBtn.classList.remove("playing");
+    });
+
+    // Close popup functionality
+    function closePopupFunc() {
+      popupOverlay.classList.remove("active");
+      setTimeout(() => {
+        popupOverlay.style.display = "none";
+        iframe.src = "";
+        audio.pause();
+        audio.src = "";
+        cityTitle.textContent = "";
+        cityLang.textContent = "";
+        popupTitle.textContent = "City Details";
+        playBtn.classList.remove("playing");
+      }, 300);
+    }
+
+    closePopup.addEventListener("click", closePopupFunc);
+
+    popupOverlay.addEventListener("click", (e) => {
+      if (e.target === popupOverlay) {
+        closePopupFunc();
+      }
+    });
+
+    // Close with Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && popupOverlay.style.display === "flex") {
+        closePopupFunc();
+      }
+    });
+  </script>
+</body>
+</html>
